@@ -7,7 +7,6 @@
 <title>Account</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
-<script src="https://accounts.google.com/gsi/client?hl=en" async defer onload="onGoogleLoad()"></script>
 <style>
   :root{
     --felt:#16302A;
@@ -74,7 +73,6 @@
     font-size:12px; color:var(--cream-dim); opacity:.8; text-transform:uppercase; letter-spacing:.06em;
   }
   .divider::before, .divider::after{content:''; flex:1; height:1px; background:rgba(255,255,255,.16);}
-  .google-wrap{display:flex; justify-content:center; min-height:44px;}
   button.action{
     font-family:inherit;
     font-weight:700;
@@ -106,6 +104,15 @@
     box-shadow:0 3px 0 #9a7620, 0 6px 12px rgba(0,0,0,.3);
   }
   .link-btn:active{transform:translateY(2px); box-shadow:0 1px 0 #9a7620, 0 3px 6px rgba(0,0,0,.3);}
+  .gh-btn{
+    display:block; text-align:center; text-decoration:none;
+    font-family:inherit; font-weight:700; font-size:14px;
+    color:var(--cream); background:#24292f;
+    border:1px solid rgba(255,255,255,.2);
+    padding:11px 18px; border-radius:999px;
+    box-shadow:0 3px 0 rgba(0,0,0,.4), 0 6px 12px rgba(0,0,0,.3);
+  }
+  .gh-btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.4);}
   .status{font-size:14px; line-height:1.5; min-height:20px; text-align:center;}
   .status.error{color:var(--error);}
   .status.ok{color:var(--success);}
@@ -178,7 +185,7 @@
     </form>
 
     <div class="divider">or</div>
-    <div class="google-wrap" id="googleSignIn"></div>
+    <a class="gh-btn" href="/api/github/start?mode=signin">Continue with GitHub</a>
 
     <div class="status" id="authStatus"></div>
   </div>
@@ -191,18 +198,18 @@
     <div class="status" id="twofaStatus"></div>
   </div>
 
-  <div class="panel hidden" id="googleNamePanel">
+  <div class="panel hidden" id="githubNamePanel">
     <div class="welcome">Welcome! Choose a username</div>
-    <form id="googleNameForm" style="display:flex; flex-direction:column; gap:14px;">
+    <form id="githubNameForm" style="display:flex; flex-direction:column; gap:14px;">
       <div class="field">
-        <label for="googleUsername">Username</label>
-        <input type="text" id="googleUsername" autocomplete="username" maxlength="20">
+        <label for="githubUsername">Username</label>
+        <input type="text" id="githubUsername" autocomplete="username" maxlength="20">
         <span class="hint">3-20 characters: letters, numbers, and underscores.</span>
       </div>
-      <button class="action" id="googleNameSubmit" type="submit">Create Account</button>
+      <button class="action" id="githubNameSubmit" type="submit">Create Account</button>
     </form>
-    <button class="secondary" id="googleNameCancel" type="button">Cancel</button>
-    <div class="status" id="googleNameStatus"></div>
+    <button class="secondary" id="githubNameCancel" type="button">Cancel</button>
+    <div class="status" id="githubNameStatus"></div>
   </div>
 
   <div class="panel hidden" id="accountPanel">
@@ -210,12 +217,12 @@
     <a class="link-btn" href="usernamechange.html">Change username</a>
     <a class="link-btn" href="passwordchange.html">Change password</a>
 
-    <div class="section-title">Sign in with Google</div>
+    <div class="section-title">Sign in with GitHub</div>
     <div class="sec-row">
       <span>Status</span>
-      <span class="value" id="googleState">Not linked</span>
+      <span class="value" id="githubState">Not linked</span>
     </div>
-    <div class="google-wrap" id="googleLink"></div>
+    <a class="gh-btn" id="githubLink" href="/api/github/start?mode=link">Link GitHub account</a>
 
     <div class="section-title">Passkeys</div>
     <div class="pk-list" id="passkeyList"></div>
@@ -238,13 +245,12 @@
 
 <script>
 const TURNSTILE_SITE_KEY = '0x4AAAAAAFbkOrDkvnwUU1iK';
-const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
 
 const panels = {
   loading: document.getElementById('loadingPanel'),
   auth: document.getElementById('authPanel'),
   twofa: document.getElementById('twofaPanel'),
-  googleName: document.getElementById('googleNamePanel'),
+  githubName: document.getElementById('githubNamePanel'),
   account: document.getElementById('accountPanel')
 };
 const accountName = document.getElementById('accountName');
@@ -261,14 +267,13 @@ const joinNote = document.getElementById('joinNote');
 const twofaUse = document.getElementById('twofaUse');
 const twofaCancel = document.getElementById('twofaCancel');
 const twofaStatus = document.getElementById('twofaStatus');
-const googleNameForm = document.getElementById('googleNameForm');
-const googleUsername = document.getElementById('googleUsername');
-const googleNameSubmit = document.getElementById('googleNameSubmit');
-const googleNameCancel = document.getElementById('googleNameCancel');
-const googleNameStatus = document.getElementById('googleNameStatus');
-const googleState = document.getElementById('googleState');
-const googleSignInEl = document.getElementById('googleSignIn');
-const googleLinkEl = document.getElementById('googleLink');
+const githubNameForm = document.getElementById('githubNameForm');
+const githubUsername = document.getElementById('githubUsername');
+const githubNameSubmit = document.getElementById('githubNameSubmit');
+const githubNameCancel = document.getElementById('githubNameCancel');
+const githubNameStatus = document.getElementById('githubNameStatus');
+const githubState = document.getElementById('githubState');
+const githubLink = document.getElementById('githubLink');
 const passkeyList = document.getElementById('passkeyList');
 const passkeyName = document.getElementById('passkeyName');
 const addPasskeyBtn = document.getElementById('addPasskeyBtn');
@@ -279,13 +284,11 @@ const twofaHint = document.getElementById('twofaHint');
 let turnstileLoaded = false;
 let currentTab = 'login';
 let authVisible = false;
-let googleReady = false;
 let pendingTwoFactor = null;
-let pendingGoogleCredential = null;
+let pendingGithubTicket = null;
 let security = null;
 const widgetIds = { login: null, signup: null };
 const captchaTokens = { login: '', signup: '' };
-const googleRendered = { signin: false, link: false };
 
 function ensureCaptcha(which){
   if(!turnstileLoaded || !authVisible || widgetIds[which] !== null) return;
@@ -334,26 +337,12 @@ function setStatus(el, text, kind){
   el.className = 'status' + (kind ? ' ' + kind : '');
 }
 
-function renderGoogleButtons(){
-  if(!googleReady) return;
-  const options = { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', width: 260 };
-  if(authVisible && !googleRendered.signin){
-    google.accounts.id.renderButton(googleSignInEl, options);
-    googleRendered.signin = true;
-  }
-  if(!panels.account.classList.contains('hidden') && security && !security.google && !googleRendered.link){
-    google.accounts.id.renderButton(googleLinkEl, options);
-    googleRendered.link = true;
-  }
-}
-
 function showOnly(name){
   Object.keys(panels).forEach((key) => {
     panels[key].classList.toggle('hidden', key !== name);
   });
   authVisible = name === 'auth';
   if(authVisible) ensureCaptcha(currentTab);
-  renderGoogleButtons();
 }
 
 function showLoggedIn(username){
@@ -499,11 +488,10 @@ function renderSecurity(state){
   twofaToggle.disabled = !state.twofa && state.passkeys.length === 0;
   twofaHint.classList.toggle('hidden', state.twofa || state.passkeys.length > 0);
 
-  googleState.textContent = state.google ? 'Linked' + (state.google.email ? ': ' + state.google.email : '') : 'Not linked';
-  googleLinkEl.classList.toggle('hidden', !!state.google);
+  githubState.textContent = state.github ? 'Linked' + (state.github.login ? ': ' + state.github.login : '') : 'Not linked';
+  githubLink.classList.toggle('hidden', !!state.github);
 
   addPasskeyBtn.disabled = !window.PublicKeyCredential;
-  renderGoogleButtons();
 }
 
 async function loadSecurity(){
@@ -576,61 +564,6 @@ async function toggleTwoFactor(){
   }
   if(security) twofaToggle.disabled = !security.twofa && security.passkeys.length === 0;
 }
-
-async function onGoogleCredential(response){
-  const credential = response.credential;
-  if(authVisible){
-    setStatus(authStatus, 'Signing in with Google…', '');
-    try {
-      const { ok, data } = await post('/api/google', { credential });
-      if(!ok){
-        setStatus(authStatus, data.error || 'Google sign-in failed.', 'error');
-        return;
-      }
-      if(data.twofa){
-        startTwoFactor(data);
-        return;
-      }
-      if(data.needsUsername){
-        pendingGoogleCredential = credential;
-        googleUsername.value = data.suggestion || '';
-        setStatus(googleNameStatus, '', '');
-        showOnly('googleName');
-        return;
-      }
-      setStatus(authStatus, '', '');
-      showLoggedIn(data.username);
-    } catch (err) {
-      setStatus(authStatus, 'Could not reach the server. Accounts only work on the live site.', 'error');
-    }
-    return;
-  }
-
-  if(!panels.account.classList.contains('hidden')){
-    try {
-      const { ok, data } = await post('/api/google', { credential, mode: 'link' });
-      if(!ok){
-        setStatus(accountStatus, data.error || 'Could not link that Google account.', 'error');
-        return;
-      }
-      setStatus(accountStatus, 'Google account linked!', 'ok');
-      await loadSecurity();
-    } catch (err) {
-      setStatus(accountStatus, 'Could not reach the server.', 'error');
-    }
-  }
-}
-
-window.onGoogleLoad = () => {
-  googleReady = true;
-  google.accounts.id.initialize({
-    client_id: GOOGLE_CLIENT_ID,
-    callback: onGoogleCredential,
-    auto_select: false,
-    cancel_on_tap_outside: true
-  });
-  renderGoogleButtons();
-};
 
 loginTab.addEventListener('click', () => showTab('login'));
 signupTab.addEventListener('click', () => showTab('signup'));
@@ -733,31 +666,31 @@ twofaCancel.addEventListener('click', () => {
   showLoggedOut();
 });
 
-googleNameForm.addEventListener('submit', async (e) => {
+githubNameForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const username = googleUsername.value.trim();
+  const username = githubUsername.value.trim();
   if(!username){
-    setStatus(googleNameStatus, 'Choose a username.', 'error');
+    setStatus(githubNameStatus, 'Choose a username.', 'error');
     return;
   }
-  googleNameSubmit.disabled = true;
-  setStatus(googleNameStatus, 'Creating account…', '');
+  githubNameSubmit.disabled = true;
+  setStatus(githubNameStatus, 'Creating account…', '');
   try {
-    const { ok, data } = await post('/api/google', { credential: pendingGoogleCredential, username });
+    const { ok, data } = await post('/api/github/complete', { ticket: pendingGithubTicket, username });
     if(ok){
-      pendingGoogleCredential = null;
+      pendingGithubTicket = null;
       showLoggedIn(data.username);
     } else {
-      setStatus(googleNameStatus, data.error || 'Could not create account.', 'error');
+      setStatus(githubNameStatus, data.error || 'Could not create account.', 'error');
     }
   } catch (err) {
-    setStatus(googleNameStatus, 'Could not reach the server.', 'error');
+    setStatus(githubNameStatus, 'Could not reach the server.', 'error');
   }
-  googleNameSubmit.disabled = false;
+  githubNameSubmit.disabled = false;
 });
 
-googleNameCancel.addEventListener('click', () => {
-  pendingGoogleCredential = null;
+githubNameCancel.addEventListener('click', () => {
+  pendingGithubTicket = null;
   showLoggedOut();
 });
 
@@ -769,7 +702,6 @@ logoutBtn.addEventListener('click', async () => {
   try {
     await post('/api/logout', {});
     security = null;
-    googleRendered.link = false;
     showLoggedOut();
     showTab('login');
   } catch (err) {
@@ -778,13 +710,52 @@ logoutBtn.addEventListener('click', async () => {
   logoutBtn.disabled = false;
 });
 
+function readHash(){
+  const raw = window.location.hash.replace(/^#/, '');
+  if(!raw) return null;
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  return new URLSearchParams(raw);
+}
+
+function applyNotice(params, loggedIn){
+  if(!params) return;
+  const target = loggedIn ? accountStatus : authStatus;
+  if(params.get('github_error')){
+    setStatus(target, params.get('github_error'), 'error');
+  } else if(params.get('github') === 'linked'){
+    setStatus(target, 'GitHub account linked!', 'ok');
+  }
+}
+
 async function boot(){
+  const params = readHash();
+
+  if(params && params.get('twofa')){
+    try {
+      const data = JSON.parse(new TextDecoder().decode(fromB64u(params.get('twofa'))));
+      startTwoFactor(data);
+      return;
+    } catch (err) {
+      pendingTwoFactor = null;
+    }
+  }
+
+  if(params && params.get('github_new')){
+    pendingGithubTicket = params.get('github_new');
+    githubUsername.value = params.get('suggest') || '';
+    setStatus(githubNameStatus, '', '');
+    showOnly('githubName');
+    return;
+  }
+
   try {
     const { ok, data } = await api('/api/me', { credentials: 'same-origin' });
     if(ok && data.username){
       showLoggedIn(data.username);
+      applyNotice(params, true);
     } else {
       showLoggedOut();
+      applyNotice(params, false);
     }
   } catch (err) {
     showLoggedOut();
