@@ -89,13 +89,22 @@ CREATE TABLE IF NOT EXISTS security_settings (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS google_accounts (
+CREATE TABLE IF NOT EXISTS github_accounts (
   user_id INTEGER NOT NULL UNIQUE,
-  google_sub TEXT NOT NULL UNIQUE,
-  email TEXT,
+  github_id TEXT NOT NULL UNIQUE,
+  login TEXT,
   created_at INTEGER NOT NULL,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS github_pending (
+  ticket_hash TEXT PRIMARY KEY,
+  github_id TEXT NOT NULL,
+  login TEXT,
+  expires_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_github_pending_expires ON github_pending(expires_at);
 
 CREATE TABLE IF NOT EXISTS webauthn_challenges (
   ticket_hash TEXT PRIMARY KEY,
