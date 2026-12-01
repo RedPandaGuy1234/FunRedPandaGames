@@ -56,6 +56,19 @@ The live site has features that need its backend, a set of Cloudflare Pages Func
 - Passwords are salted and hashed with PBKDF2 (SHA-256) and never stored in plain text. Sessions use an HttpOnly cookie and last 30 days.
 - Your username is used to pre-fill your name when you create or join an online room.
 
+**Sign in with GitHub**
+- Choose Continue with GitHub on the log in page to sign in with your GitHub account. The first time, you pick a username for your new account. After that, GitHub logs you straight in.
+- Already have an account? Log in, then use Link GitHub account in the account panel to add GitHub as another way to sign in. Each account can link one GitHub account, and each GitHub account can be linked to one account.
+- Only your public GitHub profile is read. No GitHub permissions are requested beyond that.
+- Accounts created through GitHub have no usable password, so they can't use the change password page.
+
+**Passkeys and two-step verification**
+- In the account panel, you can register up to 10 passkeys (a device's built-in unlock, a phone, or a security key), and give each one a name.
+- Turn on Passkey 2FA once you have at least one passkey. From then on, logging in with a password or with GitHub also asks for one of your passkeys before the session starts.
+- Turning 2FA off or removing a passkey requires confirming with a passkey first.
+- Passkeys are tied to the site's domain, so one registered on a preview deployment won't work on funredpandagames.com.
+- There are no recovery codes yet. If you turn on 2FA and lose every passkey, you will be locked out of that account.
+
 **Leaderboards (Reaction Test and Bamboo Bonk)**
 - You need to be logged in to save a score and to see the leaderboard, so nobody can post a score under someone else's name.
 - Each account keeps one best score. A new score only replaces it if it's better.
@@ -248,7 +261,7 @@ The game works offline. Saving scores and seeing the leaderboard need the live s
 .
 ├── docs/                 Browser games and the site (served as the website)
 │   ├── index.html        Game menu
-│   ├── account.html      Log in / create account
+│   ├── account.html      Log in / create account / passkeys / GitHub
 │   ├── bamboobonk.html
 │   ├── battleship.html
 │   ├── chess.html
@@ -262,16 +275,16 @@ The game works offline. Saving scores and seeing the leaderboard need the live s
 │   ├── NumberGuesser/
 │   └── Reactiontest/
 ├── functions/            Cloudflare Pages Functions (backend)
-│   ├── _lib/             Shared auth, room, and chess rules helpers
-│   └── api/              Account, leaderboard, and room endpoints
+│   ├── _lib/             Shared auth, passkey, room, and chess rules helpers
+│   └── api/              Account, GitHub, passkey, leaderboard, and room endpoints
 ├── schema.sql            D1 database schema
-├── requirements.txt      Python dependencies (terminal Ch)ck)
+├── requirements.txt      Python dependencies (terminal Chess)
 └── .github/              Workflows, issue and PR templates, Dependabot
 ```
 
 ## Requirements
 - **Browser versions (Battleship, The Questions, Number Guesser, Chess, Reaction Test, Bamboo Bonk):** any modern web browser. No installs required. The first load of the Python games fetches the Pyodide runtime (and, for Chess, the `chess` package), so they need an internet connection.
-- **Accounts, leaderboards, and online rooms (including online Chess):** the live site at [funredpandagames.com](https://funredpandagames.com) and a secure (https) connection.
+- **Accounts, GitHub sign-in, passkeys, leaderboards, and online rooms (including online Chess):** the live site at [funredpandagames.com](https://funredpandagames.com) and a secure (https) connection. Passkeys also need a browser and device that support them.
 - **Terminal Battleship:** Python 3 or newer, and a terminal
 - **Terminal Number Guesser:** Python 3 or newer, and a terminal
 - **Terminal Chess:** Python 3 or newer, and the `chess` package (see [Installation](#installation)). The [Stockfish](https://stockfishchess.org/download/) engine is only needed for Normal/Hard bot difficulty.
@@ -322,8 +335,16 @@ git pull
 The site is hosted on Cloudflare Pages at [funredpandagames.com](https://funredpandagames.com) and deployed from GitHub with a Wrangler-based workflow.
 
 - The static site is the `docs/` folder.
-- The backend is the `functions/` folder (Pages Functions), which serves the `/api/...` routes for accounts, leaderboards, and online rooms.
-- Data (users, sessions, leaderboard scores, and online rooms) lives in a Cloudflare D1 database bound to the functions as `DB`. Its tables are defined in `schema.sql`.
+- The backend is the `functions/` folder (Pages Functions), which serves the `/api/...` routes for accounts, GitHub sign-in, passkeys, leaderboards, and online rooms.
+- Data (users, sessions, passkeys, linked GitHub accounts, leaderboard scores, and online rooms) lives in a Cloudflare D1 database bound to the functions as `DB`. Its tables are defined in `schema.sql`.
+
+**Sign in with GitHub setup**
+- Create an OAuth App at GitHub under Settings, Developer settings, OAuth Apps.
+- Set its Authorization callback URL to `https://<your-domain>/api/github/callback`. GitHub allows one callback URL per OAuth App, so preview deployments need their own OAuth App to test sign-in.
+- Add `GITHUB_CLIENT_ID` as a variable and `GITHUB_CLIENT_SECRET` as an encrypted secret in the Cloudflare Pages project settings, then redeploy.
+
+**Other environment variables**
+- `CF_ACCOUNT_ID` and `CF_AI_TOKEN` are used by the username and name moderation check.
 
 ## Repository Automation
 
