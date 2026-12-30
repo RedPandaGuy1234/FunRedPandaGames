@@ -1,5 +1,43 @@
 # Changelog
 
+## [2.15.0](https://github.com/RedPandaGuy1234/FunRedPandaGames/compare/v2.14.1...v2.15.0) (2026-12-01)
+
+
+### Features
+
+* Add tables for passkeys, security settings, and Google accounts ([19f0952](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/19f095218e66e49fa02da691701c622fb99eca33))
+
+
+### Bug Fixes
+
+* Delete functions/api/google.js ([986f630](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/986f6303f8c16031b06935477c8f50354e9a86d9))
+* Refactor GitHub callback handling and error responses ([2bc09c0](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/2bc09c0d56091f32c1924c7b51f3d3865ea61aa7))
+
+
+### Continuations
+
+* Add assert-options.js for handling passkey requests ([dd6c763](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/dd6c76352337d3a89cda46a1fd0bd7cd4fda86fa))
+* Add GitHub accounts and pending tables to schema ([417132a](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/417132a4da60e2aa3daf69609de0ca17654a71f5))
+* Add two-factor authentication to login process ([617106c](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/617106cc69b1672171d3acb3a26f2f51fdfe58e7))
+* Add WebAuthn authentication functions ([2b39645](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/2b39645905eb36527a4faecab6f6fa1dde1de831))
+* Delete functions/_lib/google.js ([98ea8fb](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/98ea8fb971589ddfc9454c29d264ee25c9ae1276))
+* Implement GitHub OAuth authorization endpoint ([04b26e0](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/04b26e04d40b2e4467cfa129162bfa06396cc8d6))
+* Implement GitHub OAuth callback handling ([be0df5d](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/be0df5d7cb76810c2270c6a1351e82ffa134db31))
+* Implement GitHub sign-in completion endpoint ([28ed8e1](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/28ed8e1b2d8ae1303d1499abaf822a6f29b37b88))
+* Implement Google authentication and account linking ([ca8c506](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/ca8c50652164880fb063737ea3df6bd86234538d))
+* Implement Google token verification function ([bfee606](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/bfee606a897719a806831f213a071aaa9027a7ad))
+* Implement login verification with passkeys ([d808f27](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/d808f278ef1de5f89d5ae8c75346f78057a99224))
+* Implement passkey management API functions ([d4db36a](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/d4db36a9f128f9b620c0b8b31acb7d1a8ad32af9))
+* Implement passkey registration options endpoint ([d4af5dc](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/d4af5dc0ac6c93573e7667d243278891924624f6))
+* Implement passkey registration verification endpoint ([6e3da1b](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/6e3da1b80d2e47b657499cd15e1eaf6dc4f1b46b))
+* Integrate Google Sign-In and update passkey UI ([de0eb48](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/de0eb48a2363fdde7209344848567f61d12e04ed))
+* Replace Google sign-in with GitHub sign-in ([ab5cc0e](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/ab5cc0ea29d6cf2621fdbd39aeab36beae0fe2cf))
+
+
+### Other
+
+* Update README with GitHub sign-in and passkeys ([060e64d](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/060e64da5ed61f2c82d3d5d6d208eed91f90991c))
+
 ## [2.14.1](https://github.com/RedPandaGuy1234/FunRedPandaGames/compare/v2.14.0...v2.14.1) (2026-11-13)
 
 
