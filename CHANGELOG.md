@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.16.0](https://github.com/RedPandaGuy1234/FunRedPandaGames/compare/v2.15.0...v2.16.0) (2027-01-01)
+
+
+### Features
+
+* Create tictactoe.py (@RedPandaGuy1234) ([f615060](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/f615060e08f8abda3a8c76449fbe1cc214ee1f26))
+
+
+### Bug Fixes
+
+* Put tic-tac-toe in the correct place in the order, and make the badge card smaller by fixing the text. (@RedPandaGuy1234) ([641ebd5](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/641ebd59c817f09523f4b9f2c9269142dd8ddbbe))
+
+
+### Continuations
+
+* Add game configuration variables to tictactoe.py (@RedPandaGuy1234) ([f13ed5b](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/f13ed5b828bed58b1fe901073075fad8b1ff27b1))
+* Add Tic-Tac-Toe card to index.html (@RedPandaGuy1234) ([909a672](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/909a672ba1726a628e0bc1e7aedb7012e29f254e))
+
+
+### Other
+
+* Rename the folder for tic-tac-toe (@RedPandaGuy1234) ([261f9b4](https://github.com/RedPandaGuy1234/FunRedPandaGames/commit/261f9b40a0ee39d78a325a25fcf0a568d3db1ec7))
+
 ## [2.15.0](https://github.com/RedPandaGuy1234/FunRedPandaGames/compare/v2.14.1...v2.15.0) (2026-12-01)
 
 
